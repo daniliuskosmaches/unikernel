@@ -21,12 +21,11 @@ void IDT::set_gate(uint8_t num, uint32_t base, uint16_t sel, uint8_t flags) {
 }
 
 void IDT::init() {
-    idt_ptr.limit = sizeof(IDTEntry) * 256 - 1;
-    idt_ptr.base  = (uint32_t)&idt_entries;
+
+    idt_ptr.limit = (sizeof(IDTEntry) * 256) - 1;
+    idt_ptr.base  = reinterpret_cast<uintptr_t>(&idt_entries); // uintptr_t безопаснее для переносимости
 
     memset(&idt_entries, 0, sizeof(IDTEntry) * 256);
 
-    // Здесь мы позже добавим указатели на функции-обработчики (ISR)
-
-    idt_flush((uint32_t)&idt_ptr);
+    idt_flush(&idt_ptr);
 }
